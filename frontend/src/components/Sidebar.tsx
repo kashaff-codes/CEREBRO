@@ -27,19 +27,38 @@ const ITEMS = [
 ];
 
 /** The CEREBRO mark: an aperture, closed to a slit. Drawn, not an icon font. */
-export const Mark: React.FC<{ size?: number; animate?: boolean }> = ({ size = 28, animate }) => (
+export const Mark: React.FC<{ size?: number; animate?: boolean; look?: boolean }> = ({
+  size = 28,
+  animate,
+  look,
+}) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <defs>
+      <clipPath id={look ? 'mark-eye-clip' : undefined}>
+        <path d="M6 16 Q16 8 26 16 Q16 24 6 16 Z" />
+      </clipPath>
+    </defs>
     <circle cx="16" cy="16" r="15" fill="none" stroke="#C9A45C" strokeWidth="1.2" />
     <circle cx="16" cy="16" r="10" fill="none" stroke="rgba(236,230,217,0.35)" strokeWidth="0.8" />
-    <path
-      d="M6 16 Q16 8 26 16 Q16 24 6 16 Z"
-      fill="none"
-      stroke="#ECE6D9"
-      strokeWidth="1"
-      className={animate ? 'animate-draw' : undefined}
-      style={{ ['--len' as string]: 60 }}
-    />
-    <circle cx="16" cy="16" r="2.4" fill="#C9A45C" />
+    {/* With `look`, the eye keeps watching: the pupil travels left, right, up and
+        down inside the lids, and the whole eye blinks now and then. */}
+    <g className={look ? 'eye-blink' : undefined}>
+      <path
+        d="M6 16 Q16 8 26 16 Q16 24 6 16 Z"
+        fill="none"
+        stroke="#ECE6D9"
+        strokeWidth="1"
+        className={animate ? 'animate-draw' : undefined}
+        style={{ ['--len' as string]: 60 }}
+      />
+      <g clipPath={look ? 'url(#mark-eye-clip)' : undefined}>
+        <g className={look ? 'eye-look' : undefined}>
+          {look && <circle cx="16" cy="16" r="3.9" fill="none" stroke="rgba(201,164,92,0.45)" strokeWidth="0.6" />}
+          <circle cx="16" cy="16" r="2.4" fill="#C9A45C" />
+          {look && <circle cx="16.9" cy="15.1" r="0.6" fill="#ECE6D9" opacity="0.8" />}
+        </g>
+      </g>
+    </g>
   </svg>
 );
 

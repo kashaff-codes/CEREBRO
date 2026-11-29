@@ -112,7 +112,7 @@ export const Auth: React.FC = () => {
 
       <div className="relative w-full max-w-[400px] animate-rise">
         <div className="mb-10 flex flex-col items-center text-center">
-          <Mark size={56} animate />
+          <Mark size={88} animate look />
           <h1 className="mt-6 font-display text-[38px] tracking-[0.32em] text-slate-100 pl-[0.32em]">
             CEREBRO
           </h1>
