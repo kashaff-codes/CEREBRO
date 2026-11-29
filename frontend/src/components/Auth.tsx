@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { playCyberSFX } from '../utils/audio';
 import { Mark } from './Sidebar';
 import { DossierMap } from './DossierMap';
+import { RedactedDossier } from './RedactedDossier';
 
 /**
  * Sign in / create an account.
@@ -102,6 +103,12 @@ export const Auth: React.FC = () => {
           <line x1="550" y1="10" x2="550" y2="70" stroke="#C9A45C" strokeOpacity="0.35" />
         </g>
       </svg>
+
+      {/* A real result, redacted: the cursor declassifies it. Desktop only, so the
+          form stays the subject on small screens. */}
+      <div className="relative mr-20 hidden xl:block">
+        <RedactedDossier />
+      </div>
 
       <div className="relative w-full max-w-[400px] animate-rise">
         <div className="mb-10 flex flex-col items-center text-center">
