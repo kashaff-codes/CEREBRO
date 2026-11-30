@@ -241,22 +241,52 @@ input:-webkit-autofill:focus {
 /* The watching eye on the sign-in mark (Mark look). Looks left, right, up and
    down with short holds, and blinks every few seconds. */
 @keyframes eye-look {
-  0%, 8% { transform: translate(0, 0); }
-  14%, 26% { transform: translate(-4.6px, 0.4px); }
-  34%, 46% { transform: translate(4.6px, 0.4px); }
-  54%, 62% { transform: translate(0, -2.3px); }
-  70%, 78% { transform: translate(0, 2.1px); }
-  86%, 100% { transform: translate(0, 0); }
+  0%,
+  8% {
+    transform: translate(0, 0);
+  }
+  14%,
+  26% {
+    transform: translate(-4.6px, 0.4px);
+  }
+  34%,
+  46% {
+    transform: translate(4.6px, 0.4px);
+  }
+  54%,
+  62% {
+    transform: translate(0, -2.3px);
+  }
+  70%,
+  78% {
+    transform: translate(0, 2.1px);
+  }
+  86%,
+  100% {
+    transform: translate(0, 0);
+  }
 }
 @keyframes eye-blink {
-  0%, 44%, 49%, 100% { transform: scaleY(1); }
-  46.5% { transform: scaleY(0.08); }
+  0%,
+  44%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  46.5% {
+    transform: scaleY(0.08);
+  }
 }
-.eye-look { animation: eye-look 9s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.eye-look {
+  animation: eye-look 9s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
 .eye-blink {
   transform-origin: 16px 16px;
   animation: eye-blink 5.5s ease-in-out 1.6s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .eye-look, .eye-blink { animation: none; }
+  .eye-look,
+  .eye-blink {
+    animation: none;
+  }
 }

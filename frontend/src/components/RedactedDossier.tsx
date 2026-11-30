@@ -32,7 +32,8 @@ export const RedactedDossier: React.FC = () => {
     if (!ctx) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let w = 0, h = 0;
+    let w = 0,
+      h = 0;
     let groups: Group[] = [];
     const measure = () => {
       const r = host.getBoundingClientRect();
@@ -98,11 +99,16 @@ export const RedactedDossier: React.FC = () => {
     let touched = false;
     const onMove = (e: PointerEvent) => {
       const r = host.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const x = e.clientX - r.left,
+        y = e.clientY - r.top;
       const now = performance.now();
       touched = true;
       for (const g of groups)
-        if (g.rects.some((b) => x >= b.x - 14 && x <= b.x + b.w + 14 && y >= b.y - 10 && y <= b.y + b.h + 10))
+        if (
+          g.rects.some(
+            (b) => x >= b.x - 14 && x <= b.x + b.w + 14 && y >= b.y - 10 && y <= b.y + b.h + 10,
+          )
+        )
           g.until = now + 2600;
     };
     const onResize = () => {
@@ -154,10 +160,11 @@ export const RedactedDossier: React.FC = () => {
       </p>
       <div ref={box} className="relative mt-6 cursor-pointer pb-10">
         <p className="text-[15px] leading-[2.05] text-slate-300">
-          Verdict: <R>Refuted</R>, with confidence <R>0.65</R>. The claim was split into checkable parts and
-          searched against published sources. The primary source is the <R>U.S. Food and Drug Administration</R>,
-          which warns that drinking chlorine dioxide products <R>is dangerous and does not cure COVID-19</R>.
-          Nothing credible supports it, and every source is <R>linked in the PDF report</R>.
+          Verdict: <R>Refuted</R>, with confidence <R>0.65</R>. The claim was split into checkable
+          parts and searched against published sources. The primary source is the{' '}
+          <R>U.S. Food and Drug Administration</R>, which warns that drinking chlorine dioxide
+          products <R>is dangerous and does not cure COVID-19</R>. Nothing credible supports it, and
+          every source is <R>linked in the PDF report</R>.
         </p>
         <canvas
           ref={cvs}

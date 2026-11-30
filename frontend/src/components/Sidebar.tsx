@@ -53,7 +53,16 @@ export const Mark: React.FC<{ size?: number; animate?: boolean; look?: boolean }
       />
       <g clipPath={look ? 'url(#mark-eye-clip)' : undefined}>
         <g className={look ? 'eye-look' : undefined}>
-          {look && <circle cx="16" cy="16" r="3.9" fill="none" stroke="rgba(201,164,92,0.45)" strokeWidth="0.6" />}
+          {look && (
+            <circle
+              cx="16"
+              cy="16"
+              r="3.9"
+              fill="none"
+              stroke="rgba(201,164,92,0.45)"
+              strokeWidth="0.6"
+            />
+          )}
           <circle cx="16" cy="16" r="2.4" fill="#C9A45C" />
           {look && <circle cx="16.9" cy="15.1" r="0.6" fill="#ECE6D9" opacity="0.8" />}
         </g>
