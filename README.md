@@ -81,7 +81,29 @@ scikit-learn (max difference < 1e-15, checked at training time and in CI).
 The last row is the one that matters for a buyer: against days and attack
 types it never saw, the classifier catches under a third. That is why the
 unsupervised detector runs beside it and why known-bad addresses come from
-live feeds rather than a model. Per-family recall and the full operating curve
+live feeds rather than a model.
+
+What the two Random Forest rows do and do not show (re-computed on 7 December
+2026 by `docs/paper_v2/analysis_cerebro.py` in the APOLLO-M repository; both
+published confusion matrices reproduce exactly):
+
+- **Neither row is a "same attacks, later in time" test.** No attack label in
+  Thursday–Friday occurs in Monday–Wednesday. The 30.9% is 63.5% on Friday's
+  DDoS (its family, DoS, was seen; that tool was not) and 0.3% on the 64,133
+  attacks from families never shown (port scans, web attacks, bots,
+  infiltration). The held-out-days row measures unseen attacks, not drift.
+- **A single threshold matches the forest on that row.** One split on one
+  feature (`bwd_bytes_per_pkt <= 1288`) catches 30.7% at a 1.4% false-alarm
+  rate, against the forest's 30.9% at 1.0%.
+- **Exact duplicates are not why the random split is high.** 18.2% of its test
+  flows (26.9% of test attacks) have an identical flow in training, but recall
+  is 99.8% on the flows without a twin and 99.7% after de-duplicating before
+  the split. The number is high because the same attack sessions sit on both
+  sides, which is what a random split of this dataset does.
+- **The sample-size interval is not the uncertainty.** With 124,133 test
+  attacks the 95% interval on 30.9% is ±0.3 points and three model seeds differ
+  by 0.01 points; the choice of split moves the answer by 69 points.
+- The classifier knows **seven** attack families plus normal traffic, not eight. Per-family recall and the full operating curve
 are served at `GET /v1/network/model` and drawn on the page.
 
 ### How accurate is the news verifier? (measured, not claimed)

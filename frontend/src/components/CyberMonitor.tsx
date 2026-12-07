@@ -10,7 +10,7 @@ import { playCyberSFX } from '../utils/audio';
  *
  * Two trained detectors, both measured on CIC-IDS2017 (2.8 million labelled
  * flows of real traffic): an Isolation Forest that learned only what normal
- * looks like, and a Random Forest that knows eight attack families. Three ways
+ * looks like, and a Random Forest that knows seven attack families. Three ways
  * in: upload your own Zeek or flow log, replay real labelled test traffic with
  * the true answer beside each verdict, or read the measured accuracy, including
  * the numbers that are not flattering.
@@ -846,7 +846,7 @@ export const CyberMonitor: React.FC = () => {
               <p className="label-caps mb-2">How good is it · measured, not claimed</p>
               <p className="max-w-[72ch] text-[14px] leading-relaxed text-slate-400">
                 Trained and tested on {card.dataset.split(',')[0]}: {int(card.flows)} labelled flows
-                over five working days, eight families of attack. Trained {card.trained_at}.
+                over five working days, seven families of attack. Trained {card.trained_at}.
               </p>
             </div>
           </div>
@@ -887,7 +887,7 @@ export const CyberMonitor: React.FC = () => {
             </div>
 
             <div>
-              <p className="text-[15px] text-slate-100">Random Forest · knows eight families</p>
+              <p className="text-[15px] text-slate-100">Random Forest · knows seven families</p>
               <p className="mb-5 text-[12.5px] text-slate-500">{rf.shipped_model}.</p>
               <div className="grid grid-cols-2 gap-6">
                 <Stat
