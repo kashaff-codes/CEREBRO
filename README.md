@@ -17,21 +17,19 @@ It's built to be the **data & feature layer** for a larger predictive system
 |---|---|
 | **App** | **https://cerebro-sandy-beta.vercel.app** |
 | **API docs** | https://cerebro-api-nmah.onrender.com/docs |
-| **Demo login** | `demo@cerebro.app` / `cerebro-demo-2026` (or use **SIGN_UP**) |
+| **Demo login** | Press **Try the demo** on the sign-in page (`demo@cerebro.app` / `cerebro-demo-2026`), or create an account |
 | **Monitoring** | https://apollo-m-monitoring.onrender.com — Grafana, read-only, no login (shared with APOLLO-M) |
 
 > The backend runs on a free tier that sleeps after ~15 min idle, so the first
 > request after a quiet spell takes ~50 s to wake up, then it's fast. Works on
 > desktop and mobile (iOS/Android).
 
-> **Database status (November 2026).** The Render free-tier PostgreSQL was
-> deleted when its free period ended. CEREBRO keeps working without it: the
-> email, news and network analysers run, news retrieves from the curated seed
-> corpus in memory, and the demo account signs in ("Demo (offline mode)").
-> History, dashboard metrics and new accounts return 503 with an explanation,
-> and the dashboard says so. To bring them back:
-> [`docs/RESTORE_DATABASE.md`](docs/RESTORE_DATABASE.md) — three environment
-> variables on Render.
+> **Database status (December 2026).** Online. The first one, on Render's free
+> tier, was deleted when its free period ended, so CEREBRO also runs without a
+> database: the analysers work, news retrieves from the seed corpus in memory,
+> the demo account signs in ("Demo (offline mode)"), and history, metrics and new
+> accounts return 503 with an explanation. Setup notes:
+> [`docs/RESTORE_DATABASE.md`](docs/RESTORE_DATABASE.md).
 
 **Stack:** React 19 + Vite (Vercel) · FastAPI (Render) · Postgres 16 + pgvector
 (Render). Frontend and API are separate services talking over HTTPS + WebSocket.
@@ -54,7 +52,7 @@ that already exist.
 
 | Module | What it does | How it decides |
 |---|---|---|
-| **Email forensics** | Phishing / spoofing, one message or a whole inbox | ~35 deterministic signals from the raw RFC 5322 message — SPF/DKIM/DMARC + DKIM alignment, lookalike domains, Unicode homographs, URL tricks. **Connect Gmail** (read-only, `gmail.readonly`) and the last 25–100 messages are scored: verdict counts, SPF/DKIM/DMARC pass rates, most common warnings, top senders, each message expandable to its signals. Tokens are exchanged server-side, AES-GCM-encrypted and bound to the user, refreshed when they expire and revoked at Google on disconnect. A trained classifier (F1 0.97 on SpamAssassin) can replace the heuristic prior. |
+| **Email forensics** | Phishing / spoofing, one message or a whole inbox | ~35 deterministic signals from the raw RFC 5322 message — SPF/DKIM/DMARC + DKIM alignment, lookalike domains, Unicode homographs, URL tricks. **Connect Gmail** (read-only, `gmail.readonly`) and the last 25–100 messages are scored: verdict counts, SPF/DKIM/DMARC pass rates, most common warnings, top senders, each message expandable to its signals. Tokens are exchanged server-side, AES-GCM-encrypted and bound to the user, refreshed when they expire and revoked at Google on disconnect. **The live app scores with these rules, not a trained model.** The repository also has a script that trains a classifier (F1 0.97 on a held-out split of SpamAssassin, measured offline); it is not loaded in the live app. |
 | **Misinformation** | True / false / unverifiable, for anything pasted in: a headline, a Reddit paragraph, several questions at once, typos and all | **Research**: Claude with web search restates the input as clean claims (fixing spelling, resolving names, turning questions into the statement asked about), searches the live web, and writes a cited finding per claim, including the correction when a claim is wrong. **Evidence**: the quoted passages it cited, plus Wikipedia (with images) and the curated corpus, each judged supports / refutes / unrelated from its own text. **Score**: a weighted mean of named components (evidence agreement, published fact-checks, language signals, an uncertainty prior) returned with the result, so every point can be traced to a passage with a URL. *Dig deeper* searches more widely. |
 | **Network watch** | Intrusions / attacks in your own logs | Upload a Zeek `conn.log` (TSV or JSON), a CICFlowMeter CSV or a plain flow CSV. Two detectors trained on **CIC-IDS2017** (2.83 M labelled flows): an **Isolation Forest** that learned only Monday's normal traffic, and a **Random Forest** over eight attack families. Every public address is checked against live feeds (abuse.ch Feodo Tracker, Spamhaus DROP, Tor exits). A replay of 351 held-out labelled flows shows the true answer beside each verdict. Measured accuracy below. |
 | **Dashboard** | Live metrics | Real counts over the `detections` table, event-driven via Postgres `NOTIFY` → WebSocket. |
@@ -258,8 +256,10 @@ Stating these is what makes the rest credible.
   `detections` history before it produces production forecasts.
 - The accuracy set is 36 claims; a production claim would need several hundred
   (e.g. AVeriTeC) and a calibration check, not one run.
-- Live research costs about $0.10 per check; at volume it needs caching and a
-  per-tenant budget.
+- Live research costs about $0.10 per check. Paid checks are limited to 20 a day
+  per account and 50 a day site-wide (`NEWS_DAILY_PER_ACCOUNT`,
+  `NEWS_DAILY_TOTAL`; *Dig deeper* counts as three); past that the checker answers
+  from its free sources. At volume it needs caching.
 
 ---
 
@@ -273,10 +273,11 @@ python tests/test_rag.py         # 17 — retrieval, citations, refuses to guess
 python tests/test_queries.py     #  7 — named-query loader
 python tests/test_anomaly.py     #  9 — fits on benign only (needs scikit-learn)
 pytest tests/test_offline.py     #  9 — the real app with its database gone
+pytest tests/test_budget.py      #  8 — spending limits, tenant filter on the news corpus
 pytest tests/test_network.py     # 14 — numpy = sklearn, Zeek/CIC parsing, feeds, Gmail scan + OAuth state
 ```
 
-**117 backend tests**, including 23 adversarial security tests, run against
+**135 backend tests**, including 23 adversarial security tests, run against
 Postgres 16 + pgvector in CI. `test_offline` boots the app against a database
 that does not exist: demo-only sign-in, honest 503s, news from the in-memory
 corpus, valid Prometheus output.

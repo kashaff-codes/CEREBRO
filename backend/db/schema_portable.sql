@@ -406,6 +406,14 @@ CREATE TABLE IF NOT EXISTS analyst_feedback (
 CREATE INDEX IF NOT EXISTS feedback_untrained ON analyst_feedback (subject_kind, created_at)
     WHERE used_in_training IS NULL;
 
+-- Paid news checks used per UTC day; scope is 'site' or 'user:<id>'. See core/budget.py.
+CREATE TABLE IF NOT EXISTS usage_daily (
+    day    date    NOT NULL,
+    scope  text    NOT NULL,
+    used   integer NOT NULL,
+    PRIMARY KEY (day, scope)
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
     id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     ts         timestamptz NOT NULL DEFAULT now(),

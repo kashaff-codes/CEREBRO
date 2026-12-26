@@ -85,7 +85,7 @@ Every verdict is measurable, reproducible, auditable, and runs locally.
   restricted networks), `docker-compose.yml` (full local stack).
 
 ### Verified
-- **67 backend tests** (forensics, security/crypto, RAG, query loader, anomaly),
+- **135 backend tests** (forensics, security/crypto, RAG, query loader, anomaly),
   incl. 23 adversarial security tests. Frontend type-checks clean. CI in `.github/`.
 
 ### Honest gaps (so Apollo doesn't assume they exist)

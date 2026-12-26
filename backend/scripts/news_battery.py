@@ -28,6 +28,8 @@ if env.exists():
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 os.environ.setdefault("DATABASE_URL", "postgresql://nobody:x@127.0.0.1:1/missing")
 os.environ.setdefault("SECRET_KEY", "battery-secret-key-0123456789abcdefghij")
+os.environ.setdefault("NEWS_DAILY_PER_ACCOUNT", "100000")   # the daily limits are for the public site
+os.environ.setdefault("NEWS_DAILY_TOTAL", "100000")
 
 CASES: list[tuple[str, str]] = [
     ("The Eiffel Tower is in London.",

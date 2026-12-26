@@ -75,6 +75,10 @@ class Settings:
         self.token_encryption_key: str = os.getenv("TOKEN_ENCRYPTION_KEY", "")
 
         self.rate_limit_per_minute: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
+        # Paid news checks (about $0.10 each) allowed per UTC day. Past either
+        # limit the checker still answers, from its free sources. See core/budget.py.
+        self.news_daily_per_account: int = int(os.getenv("NEWS_DAILY_PER_ACCOUNT", "20"))
+        self.news_daily_total: int = int(os.getenv("NEWS_DAILY_TOTAL", "50"))
         self.max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 
         # Trained model artifacts. When set and present, these flip the relevant

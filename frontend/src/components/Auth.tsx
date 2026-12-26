@@ -16,6 +16,10 @@ import { RedactedDossier } from './RedactedDossier';
  * tracking, and the form uses plain words. The restraint is the point —
  * the product is judged on whether people trust what it tells them.
  */
+// Public on purpose: the same shared account the README publishes.
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL || 'demo@cerebro.app';
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || 'cerebro-demo-2026';
+
 export const Auth: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState('');
@@ -42,10 +46,14 @@ export const Auth: React.FC = () => {
       setError('Tell us your name.');
       return;
     }
+    await run(() => (isLogin ? login(email, password) : signup(name, email, password)));
+  };
+
+  const run = async (enter: () => Promise<unknown>) => {
+    setError('');
     setLoading(true);
     try {
-      if (isLogin) await login(email, password);
-      else await signup(name, email, password);
+      await enter();
       playCyberSFX('success');
     } catch (err: any) {
       playCyberSFX('alarm');
@@ -223,6 +231,14 @@ export const Auth: React.FC = () => {
               className="group relative w-full overflow-hidden rounded-lg bg-brass-400 py-3 text-[14px] font-semibold tracking-wide text-[#16120A] transition-colors hover:bg-brass-300 disabled:opacity-60"
             >
               {loading ? 'One moment…' : isLogin ? 'Sign in' : 'Create account'}
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => run(() => login(DEMO_EMAIL, DEMO_PASSWORD))}
+              className="w-full rounded-lg border border-slate-800 py-3 text-[14px] font-semibold tracking-wide text-slate-100 transition-colors hover:border-brass-600 disabled:opacity-60"
+            >
+              Try the demo
             </button>
           </form>
         </div>
