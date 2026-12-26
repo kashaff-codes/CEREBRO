@@ -61,30 +61,33 @@ in production — so set them properly or the container won't start (by design).
 
 ## Backend
 
-### Option A — Railway (recommended, ~$5/mo)
+### Option A — Railway
 
-1. Push this repo to GitHub, then on [railway.app](https://railway.app):
-   **New Project → Deploy from GitHub repo**. Railway reads
-   [`infra/railway.json`](railway.json) and builds `backend/Dockerfile`.
-2. **Add Postgres**: *New → Database → PostgreSQL*. Then enable pgvector:
-   open its *Query* tab and run `CREATE EXTENSION IF NOT EXISTS vector;`
-3. **Apply the schema** — from your laptop, against the Railway DB URL:
-   ```bash
-   psql "<RAILWAY_DATABASE_URL>" -f backend/db/schema_portable.sql
-   ```
-4. **Set variables** on the API service (Variables tab):
+1. On [railway.com](https://railway.com): **New Project → Deploy from GitHub repo**.
+2. In the service's settings, set **Root Directory** to `/backend` and the
+   **config file path** to `/infra/railway.json` (it does not follow the root
+   directory). It builds `backend/Dockerfile.render`, the slim image Render uses.
+3. **Set variables** (Variables tab). When moving from Render, copy them across;
+   `SECRET_KEY` and `TOKEN_ENCRYPTION_KEY` must be identical, or sign-ins and saved
+   Gmail connections stop working.
    ```
    ENVIRONMENT=production
-   SECRET_KEY=<generated above>
+   SECRET_KEY=<at least 32 characters>
    TOKEN_ENCRYPTION_KEY=<generated above>
-   DATABASE_URL=postgresql+asyncpg://<user>:<pass>@<host>:<port>/<db>   # from the Postgres plugin
+   DATABASE_URL=<the existing database; see docs/RESTORE_DATABASE.md>
    CORS_ORIGINS=https://<your-frontend-domain>
    SESSION_COOKIE_SAMESITE=none          # frontend is a different site → required
-   LLM_PROVIDER=groq                     # optional; GROQ_API_KEY for explanations
-   GROQ_API_KEY=<optional>
-   EMAIL_CLASSIFIER_PATH=                 # optional; see note below
+   ANTHROPIC_API_KEY=<optional>          # paid news research, about $0.10 a check
+   ANTHROPIC_WORKSPACE_ID=<for a user-scoped key>
+   NEWS_DAILY_PER_ACCOUNT=20             # daily limits on paid checks
+   NEWS_DAILY_TOTAL=50
    ```
-5. Deploy. Health check is `/health`; the interactive docs are at `/docs`.
+4. **Settings → Networking → Generate Domain**, then open `/health` on it.
+5. Set `VITE_API_BASE` on Vercel to that address and redeploy the frontend.
+
+The database stays where it is, so no data moves. Keep the Render service until the
+Railway one works. An open database connection stops Railway putting the app to
+sleep, so expect it to use memory all month.
 
 > **RoBERTa note:** the full `requirements.txt` pulls torch + transformers (~2.5 GB
 > RAM at load). If the free/hobby instance OOMs, either bump the instance, or run

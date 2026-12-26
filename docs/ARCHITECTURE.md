@@ -373,7 +373,7 @@ The current repo has **no `.git` directory at all** — that's step zero.
 | No eval harness | `make eval` → metrics table regenerated from held-out sets |
 | No observability | structlog JSON logs + OpenTelemetry traces + Prometheus metrics |
 | Secrets in repo | `.env` (gitignored) + a secrets manager for deployment |
-| No rate limiting | slowapi / Redis token bucket |
+| No rate limiting | Per-minute limit and daily spending limits on news checks (`core/budget.py`) |
 | No API docs | free with FastAPI (`/docs`) |
 | No auth on Gmail endpoints | **currently an open mail relay** — session-bind every token |
 

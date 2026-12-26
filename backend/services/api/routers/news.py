@@ -33,11 +33,12 @@ import asyncio
 import logging
 import os
 import re
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field, field_validator
 
+from services.api.core import budget
 from services.api.core.config import settings
 from services.api.core.db import db, emit_detection
 from services.api.core.deps import Principal, current_principal
@@ -112,10 +113,11 @@ async def _load_corpus(tenant_id: str) -> list[Document]:
         FROM cerebro.documents d
         LEFT JOIN cerebro.evidence_sources es
                ON es.domain = split_part(regexp_replace(d.source_url, '^https?://(www\\.)?', ''), '/', 1)
-        WHERE d.kind IN ('evidence', 'article')
+        WHERE d.tenant_id = $1 AND d.kind IN ('evidence', 'article')
         ORDER BY d.ingested_at DESC
         LIMIT 5000
         """,
+        tenant_id,
     )
     corpus: list[Document] = []
     for r in rows:
@@ -430,8 +432,22 @@ _NARRATE_SYSTEM = (
 )
 
 
+def _uses_paid(llm: Any) -> bool:
+    return any(p.name == "anthropic" for p in getattr(llm, "providers", []))
+
+
+def _free_chain(llm: Any) -> Any:
+    """The same chain without the provider that bills per call."""
+    from services.ml.providers.llm import ResilientProvider
+    return ResilientProvider([p for p in llm.providers if p.name != "anthropic"])
+
+
+async def _no_research() -> None:
+    return None
+
+
 async def _narrate(
-    request: Request,
+    llm: Any,
     reasoning: str,
     verdict: str,
     score: int,
@@ -473,7 +489,7 @@ async def _narrate(
     )
 
     try:
-        resp = await request.app.state.llm.complete(
+        resp = await llm.complete(
             prompt, system=_NARRATE_SYSTEM, max_tokens=500, temperature=0.3
         )
         if resp.provider == "template" or not resp.text.strip():
@@ -487,11 +503,11 @@ async def _narrate(
 MAX_CLAIMS = 5
 
 
-async def _claims(request: Request, text: str) -> list[tuple[str, float]]:
+async def _claims(llm: Any, text: str) -> list[tuple[str, float]]:
     """The article's most check-worthy claims, with their check-worthiness."""
     try:
         from services.ml.providers.llm import extract_claims
-        extracted = await extract_claims(request.app.state.llm, text)
+        extracted = await extract_claims(llm, text)
         rows = [(c["text"].strip(), float(c.get("check_worthy", 0.5)))
                 for c in extracted if c.get("text", "").strip()]
     except Exception as exc:  # noqa: BLE001
@@ -557,11 +573,18 @@ async def analyze_news(
     request: Request,
     principal: Principal = Depends(current_principal),
 ) -> NewsAnalyzeResponse:
+    budget.check_rate(principal.user_id)
     llm = request.app.state.llm
+    over_budget = False
+    if web_research.available() or _uses_paid(llm):
+        over_budget = not await budget.allow_paid_check(principal.user_id, req.depth)
+        if over_budget and _uses_paid(llm):
+            llm = _free_chain(llm)
 
     # 1. Research (normalise the input into claims, search the live web, cite),
     #    alongside the tenant corpus and published fact-checks.
     rs, corpus, fc = await asyncio.gather(
+        _no_research() if over_budget else
         web_research.research(req.text, depth=req.depth, max_claims=MAX_CLAIMS),
         _load_corpus(principal.tenant_id),
         _fact_check(req.text),
@@ -578,7 +601,7 @@ async def analyze_news(
     if researched:
         claims = [(c.claim, 1.0) for c in researched]
     else:
-        claims = await _claims(request, req.text)
+        claims = await _claims(llm, req.text)
     texts = [c for c, _ in claims]
 
     # 2. Encyclopedia background for the cleaned-up claims (and news headlines
@@ -591,6 +614,7 @@ async def analyze_news(
         web_docs, source_status = [], {"web": "unavailable"}
     source_status["web_search"] = (
         f"{rs.searches} searches" if rs else
+        "daily limit reached" if over_budget else
         ("unavailable" if web_research.available() else "not configured"))
     source_status["corpus"] = f"{len(corpus)} documents"
     source_status["fact_check"] = "ok" if fc else (
@@ -638,7 +662,7 @@ async def analyze_news(
 
     # Analyst-facing "why". The verdict and score above are already final — this
     # only narrates them in plain language. Best-effort.
-    reasoning = await _narrate(request, reasoning, verdict, score, score_source, verdicts)
+    reasoning = await _narrate(llm, reasoning, verdict, score, score_source, verdicts)
 
     model_versions: dict[str, str] = {}
     for v in verdicts:

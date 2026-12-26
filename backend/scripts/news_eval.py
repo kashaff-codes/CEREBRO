@@ -36,6 +36,8 @@ if env.exists():
             os.environ.setdefault(k.strip(), v.strip())
 os.environ.setdefault("DATABASE_URL", "postgresql://nobody:x@127.0.0.1:1/missing")
 os.environ.setdefault("SECRET_KEY", "eval-secret-key-0123456789abcdefghijklmn")
+os.environ.setdefault("NEWS_DAILY_PER_ACCOUNT", "100000")   # the daily limits are for the public site
+os.environ.setdefault("NEWS_DAILY_TOTAL", "100000")
 os.environ.setdefault("NEWS_LLM_REASONING", "0")   # narration does not affect the verdict
 
 CORRECT = {"TRUE": {"Credible"}, "FALSE": {"Fake News", "Misleading"},

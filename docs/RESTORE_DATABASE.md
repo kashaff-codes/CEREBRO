@@ -1,5 +1,8 @@
 # Restoring the shared PostgreSQL
 
+> **December 2026: done.** CEREBRO's database is online again. The steps are kept
+> for the next time. If the API still connects as `postgres`, do step 2b.
+
 ## What happened
 
 APOLLO-M's API and CEREBRO's API shared one PostgreSQL on Render's free tier
@@ -24,7 +27,7 @@ Pick one. All three support `pgvector`, which CEREBRO's schema requires.
 
 | Host | Free tier | Notes |
 |---|---|---|
-| **Supabase** (recommended) | does not expire; pauses after 7 days idle and wakes on the next connection | The team already has a Supabase project for the web view. Use the **session pooler** connection string (port **5432**, IPv4). Not the transaction pooler (6543): asyncpg's prepared statements break under transaction pooling — the subject of Kashaf's supavisor#1051 report. |
+| **Supabase** (recommended) | does not expire; pauses after 7 days idle and wakes on the next connection | The team already has a Supabase project for the web view. Use the **session pooler** connection string (port **5432**, IPv4). Not the transaction pooler (6543): asyncpg's prepared statements break under transaction pooling. A related problem is [supavisor#1051](https://github.com/supabase/supavisor/issues/1051), opened by Brian Gray: Kashaf reproduced it and narrowed it to prepared statements, and the cause turned out to be the postgres.js client, not the pooler. |
 | Neon | does not expire; scales to zero | Use the pooled connection string. |
 | Render | expires again | Only if you accept repeating this. |
 
@@ -50,6 +53,19 @@ curl https://cerebro-api-nmah.onrender.com/ready        # "database": true
 
 and sign in at https://cerebro-sandy-beta.vercel.app as `demo@cerebro.app` /
 `cerebro-demo-2026` — the display name no longer says "offline mode".
+
+## 2b. Connect as a limited user
+
+Row-level security does not apply to Supabase's `postgres` user, so while the API
+connects as `postgres` the tenant policies do nothing and only the filters in each
+query keep customers apart. After the first boot has created the tables:
+
+1. Run [`backend/db/limited_role.sql`](../backend/db/limited_role.sql) in the
+   Supabase SQL editor, then `ALTER ROLE cerebro_app PASSWORD '…';`
+2. On Render, change `DATABASE_URL` to use that user. Through the Supabase pooler
+   the username is `cerebro_app.<project-ref>`.
+3. Set `AUTO_APPLY_SCHEMA` to `false`: the limited user cannot change tables.
+   Apply later schema changes as `postgres`, then run `limited_role.sql` again.
 
 ## 3. APOLLO-M — same database, its own schema
 
