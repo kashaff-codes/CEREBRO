@@ -64,9 +64,13 @@ in production — so set them properly or the container won't start (by design).
 ### Option A — Railway
 
 1. On [railway.com](https://railway.com): **New Project → Deploy from GitHub repo**.
-2. In the service's settings, set **Root Directory** to `/backend` and the
-   **config file path** to `/infra/railway.json` (it does not follow the root
-   directory). It builds `backend/Dockerfile.render`, the slim image Render uses.
+   A public repo can also be added by pasting its link, but then pushes do not
+   deploy by themselves; for that, connect Railway's GitHub App.
+2. In the service's settings (Railway no longer accepts a config file for new
+   services):
+   - **Root Directory:** `/backend`
+   - **Builder:** Dockerfile, path `/backend/Dockerfile.render` (the slim image)
+   - **Healthcheck path:** `/health`
 3. **Set variables** (Variables tab). When moving from Render, copy them across;
    `SECRET_KEY` and `TOKEN_ENCRYPTION_KEY` must be identical, or sign-ins and saved
    Gmail connections stop working.
@@ -82,8 +86,9 @@ in production — so set them properly or the container won't start (by design).
    NEWS_DAILY_PER_ACCOUNT=20             # daily limits on paid checks
    NEWS_DAILY_TOTAL=50
    ```
-4. **Settings → Networking → Generate Domain**, then open `/health` on it.
-5. Set `VITE_API_BASE` on Vercel to that address and redeploy the frontend.
+4. **Settings → Networking → Generate Domain**, port `8080`, then open `/health` on it.
+5. Set `VITE_API_BASE` on Vercel to that address, as type **Config** (it is public,
+   and Vercel refuses it as a Secret), and redeploy the frontend.
 
 The database stays where it is, so no data moves. Keep the Render service until the
 Railway one works. An open database connection stops Railway putting the app to

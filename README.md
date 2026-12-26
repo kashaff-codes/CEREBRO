@@ -16,13 +16,12 @@ It's built to be the **data & feature layer** for a larger predictive system
 | | |
 |---|---|
 | **App** | **https://cerebro-sandy-beta.vercel.app** |
-| **API docs** | https://cerebro-api-nmah.onrender.com/docs |
+| **API docs** | https://cerebro-production-5970b02e.up.railway.app/docs |
 | **Demo login** | Press **Try the demo** on the sign-in page (`demo@cerebro.app` / `cerebro-demo-2026`), or create an account |
 | **Monitoring** | https://apollo-m-monitoring.onrender.com — Grafana, read-only, no login (shared with APOLLO-M) |
 
-> The backend runs on a free tier that sleeps after ~15 min idle, so the first
-> request after a quiet spell takes ~50 s to wake up, then it's fast. Works on
-> desktop and mobile (iOS/Android).
+> The API moved from Render to Railway on 26 December 2026. Works on desktop and
+> mobile (iOS/Android).
 
 > **Database status (December 2026).** Online. The first one, on Render's free
 > tier, was deleted when its free period ended, so CEREBRO also runs without a
@@ -31,8 +30,8 @@ It's built to be the **data & feature layer** for a larger predictive system
 > accounts return 503 with an explanation. Setup notes:
 > [`docs/RESTORE_DATABASE.md`](docs/RESTORE_DATABASE.md).
 
-**Stack:** React 19 + Vite (Vercel) · FastAPI (Render) · Postgres 16 + pgvector
-(Render). Frontend and API are separate services talking over HTTPS + WebSocket.
+**Stack:** React 19 + Vite (Vercel) · FastAPI (Railway) · hosted PostgreSQL +
+pgvector. Frontend and API are separate services talking over HTTPS + WebSocket.
 
 ---
 
@@ -210,9 +209,9 @@ telemetry.
 
 ## Deploy your own
 
-See [`infra/DEPLOY.md`](infra/DEPLOY.md). The live instance uses **Render**
-(backend + Postgres, one-click via [`render.yaml`](render.yaml)) + **Vercel**
-(frontend). Set `VITE_API_BASE` to the API URL, and `CORS_ORIGINS` /
+See [`infra/DEPLOY.md`](infra/DEPLOY.md). The live instance uses **Railway**
+(backend) + **Vercel** (frontend); [`render.yaml`](render.yaml) is the one-click
+Render alternative. Set `VITE_API_BASE` to the API URL, and `CORS_ORIGINS` /
 `SESSION_COOKIE_SAMESITE=none` for the cross-site setup.
 
 ---
