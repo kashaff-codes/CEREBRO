@@ -198,7 +198,7 @@ v1's localStorage token. Configure `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
 
 ## Deployment
 
-Configs are in `railway.json`, `netlify.toml`, `.github/workflows/ci.yml`.
+Configs are in `render.yaml`, `netlify.toml`, `.github/workflows/ci.yml`.
 
 **Blockers I found and resolved:**
 

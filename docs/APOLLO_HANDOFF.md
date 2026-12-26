@@ -28,7 +28,7 @@ full context.*
 | What | Where |
 |---|---|
 | **Live app** | https://cerebro-sandy-beta.vercel.app |
-| **Backend API + docs** | https://cerebro-api-nmah.onrender.com/docs |
+| **Backend API + docs** | https://cerebro-production-5970b02e.up.railway.app/docs |
 | **Health / readiness** | `/health` · `/ready` on the API host |
 | **GitHub repo (source of truth)** | https://github.com/kashaff-codes/CEREBRO |
 | **Demo login** | `demo@cerebro.app` / `cerebro-demo-2026` (or SIGN_UP) |
